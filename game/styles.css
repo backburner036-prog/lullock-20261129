@@ -1,0 +1,328 @@
+/* Lullock — palet malam low-contrast yang tetap terbaca saat gelap. */
+
+:root {
+  --night-deep: #0d0f1e;
+  --night-soft: #1b1e33;
+  --night-panel: #232743;
+  --ink: #cfd3e6;
+  --ink-dim: #9aa0bd;
+  --moon-gold: #d8c9a3;
+  --moon-gold-soft: #b3a67e;
+  --star-blue: #a9c3e8;
+  --cloud-lilac: #c3b2dd;
+  --ring-line: #4a5178;
+  --ring-line-active: #d8c9a3;
+  --veil: #05060f;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--night-deep);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+/* Selubung peredup: menutupi seluruh layar, opasitasnya yang berubah.
+   Transisi 2,5 detik membuat setiap langkah redup terasa mulus, tanpa lompatan. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--veil);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2.5s ease;
+  z-index: 40;
+}
+
+body[data-dim="1"]::after { opacity: 0.22; }
+body[data-dim="2"]::after { opacity: 0.42; }
+body[data-dim="3"]::after { opacity: 0.58; }
+
+#stage {
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+  text-align: center;
+  z-index: 1;
+}
+
+.heading h1 {
+  margin: 0;
+  font-size: 44px;
+  font-weight: normal;
+  letter-spacing: 0.14em;
+  color: var(--moon-gold);
+}
+
+.tagline {
+  margin: 2px 0 0;
+  color: var(--ink-dim);
+  font-style: italic;
+  font-size: 16px;
+}
+
+/* ---- Dial bulan ---- */
+
+#dial-wrap {
+  margin: 18px auto 6px;
+  width: min(78vw, 430px);
+}
+
+#moon-dial {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+#moon-dial.dragging { cursor: grabbing; }
+
+#dial-face {
+  fill: var(--night-soft);
+  stroke: var(--ring-line);
+  stroke-width: 1;
+}
+
+#guide-mark {
+  stroke: var(--moon-gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+#guide-label {
+  fill: var(--moon-gold-soft);
+  font-size: 12px;
+  font-style: italic;
+  letter-spacing: 0.06em;
+}
+
+.ring-track {
+  fill: none;
+  stroke: var(--ring-line);
+  stroke-width: 10;
+  opacity: 0.55;
+}
+
+.ring-grip {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 34;
+  pointer-events: stroke;
+  cursor: grab;
+}
+
+.ring-shape { pointer-events: none; }
+
+/* Garis tepi gelap supaya bentuk tetap terbaca di atas track-nya sendiri,
+   termasuk saat track berubah emas setelah cincin terkunci. */
+.ring-shape path {
+  stroke: #0d0f1e;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.shape-moon { fill: var(--moon-gold); }
+.shape-star { fill: var(--star-blue); }
+.shape-cloud { fill: var(--cloud-lilac); }
+
+.ring { transition: opacity 1.2s ease; }
+.ring.selected .ring-track { stroke: #7d84a8; opacity: 0.95; }
+.ring.settled { opacity: 0.85; }
+.ring.settled .ring-track { stroke: var(--moon-gold); }
+
+#dial-hub {
+  fill: var(--night-panel);
+  stroke: var(--ring-line);
+  stroke-width: 1;
+}
+
+#hub-label {
+  fill: var(--moon-gold);
+  font-size: 26px;
+}
+
+/* ---- Kemajuan: tiga titik fase bulan ---- */
+
+#moon-progress {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin: 10px 0 4px;
+}
+
+.phase-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-dim);
+  background: transparent;
+  transition: background 1.2s ease, border-color 1.2s ease;
+}
+
+.phase-dot.lit {
+  background: var(--moon-gold);
+  border-color: var(--moon-gold);
+}
+
+/* ---- Teks status ---- */
+
+#status-line {
+  margin: 12px auto 0;
+  max-width: 520px;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+#hint-line {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-dim);
+}
+
+#quiet-note {
+  margin: 10px 0 0;
+  min-height: 1.4em;
+  font-style: italic;
+  color: var(--moon-gold-soft);
+}
+
+/* ---- Napas penutup ---- */
+
+#breathing-view { padding-top: 30px; }
+
+#breath-circle-wrap {
+  position: relative;
+  width: min(72vw, 340px);
+  height: min(72vw, 340px);
+  margin: 0 auto;
+}
+
+#breath-circle {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #3d4470 0%, #262a4a 62%, transparent 78%);
+  border: 1px solid #7d84a8;
+  transform: scale(0.55);
+  /* Satu napas penuh 12 detik: transisi 6 detik per arah, linear, tanpa hentakan. */
+  transition: transform 6s linear;
+}
+
+#breath-circle.inhale { transform: scale(1); }
+#breath-circle.exhale { transform: scale(0.55); }
+
+#breath-word {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 26px;
+  color: var(--ink);
+}
+
+#breath-count {
+  margin: 18px 0 0;
+  color: var(--moon-gold-soft);
+  font-style: italic;
+}
+
+#breath-hint {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+
+/* ---- Penutup ---- */
+
+#goodnight-view { padding-top: 90px; }
+
+#goodnight-word {
+  font-size: 40px;
+  color: var(--moon-gold);
+  margin: 0;
+  letter-spacing: 0.08em;
+}
+
+#goodnight-sub {
+  color: var(--ink-dim);
+  max-width: 440px;
+  margin: 14px auto 0;
+}
+
+#again-button, #begin-button {
+  margin-top: 26px;
+  font-family: inherit;
+  font-size: 17px;
+  color: var(--night-deep);
+  background: var(--moon-gold);
+  border: none;
+  border-radius: 999px;
+  padding: 12px 28px;
+  cursor: pointer;
+}
+
+#again-button:hover, #begin-button:hover { background: #e6d9b8; }
+#again-button:focus-visible, #begin-button:focus-visible {
+  outline: 2px solid var(--star-blue);
+  outline-offset: 3px;
+}
+
+.foot {
+  margin-top: 34px;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+/* ---- Layar mulai ---- */
+
+#start-veil {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 15, 30, 0.92);
+  z-index: 50;
+  transition: opacity 1.2s ease;
+}
+
+#start-veil[hidden] { display: none; }
+
+#start-veil.gone { opacity: 0; pointer-events: none; }
+
+.veil-card {
+  max-width: 460px;
+  padding: 30px;
+  text-align: center;
+}
+
+.veil-card h2 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: normal;
+  letter-spacing: 0.14em;
+  color: var(--moon-gold);
+}
+
+.veil-card p { color: var(--ink); }
+
+@media (max-width: 520px) {
+  .heading h1 { font-size: 34px; }
+  #goodnight-word { font-size: 32px; }
+  #breath-word { font-size: 22px; }
+}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lullock — puzzle tidur yang meredup perlahan</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="stage" data-dim="0">
+  <header class="heading">
+    <h1>Lullock</h1>
+    <p class="tagline">Putar perlahan. Biarkan malam meredup.</p>
+  </header>
+
+  <section id="puzzle-view" aria-label="Puzzle bulan">
+    <div id="dial-wrap">
+      <svg id="moon-dial" viewBox="0 0 400 400" role="application"
+           aria-label="Cincin bulan: seret untuk memutar, sejajarkan bentuk dengan marka di atas">
+        <defs>
+          <radialGradient id="night-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#3a4066" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#3a4066" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="200" cy="200" r="196" fill="url(#night-glow)"/>
+        <circle id="dial-face" cx="200" cy="200" r="188" />
+        <!-- marka panduan: garis samar di puncak dial -->
+        <line id="guide-mark" x1="200" y1="8" x2="200" y2="30" />
+        <!-- cincin luar: sabit bulan -->
+        <g id="ring-moon" class="ring" data-ring="0" transform="rotate(0 200 200)">
+          <circle class="ring-track" cx="200" cy="200" r="168" />
+          <g class="ring-shape" transform="translate(200 32) scale(1.15)">
+            <path class="shape-moon" d="M 14 -24 C -14 -28 -26 -14 -26 0 C -26 14 -14 28 14 24 C 2 14 2 -14 14 -24 Z" />
+          </g>
+          <circle class="ring-grip" cx="200" cy="200" r="168" />
+        </g>
+        <!-- cincin tengah: bintang -->
+        <g id="ring-star" class="ring" data-ring="1" transform="rotate(0 200 200)">
+          <circle class="ring-track" cx="200" cy="200" r="122" />
+          <g class="ring-shape" transform="translate(200 78)">
+            <path class="shape-star" d="M 0 -24 L 6 -7 L 24 -7 L 10 4 L 15 22 L 0 11 L -15 22 L -10 4 L -24 -7 L -6 -7 Z" />
+          </g>
+          <circle class="ring-grip" cx="200" cy="200" r="122" />
+        </g>
+        <!-- cincin dalam: awan -->
+        <g id="ring-cloud" class="ring" data-ring="2" transform="rotate(0 200 200)">
+          <circle class="ring-track" cx="200" cy="200" r="76" />
+          <g class="ring-shape" transform="translate(200 124)">
+            <path class="shape-cloud" d="M -28 10 C -30 -2 -20 -10 -12 -6 C -10 -18 4 -18 8 -8 C 16 -14 28 -8 28 2 C 28 8 22 12 12 12 L -18 12 C -24 12 -27 11 -28 10 Z" />
+          </g>
+          <circle class="ring-grip" cx="200" cy="200" r="76" />
+        </g>
+        <text id="guide-label" x="200" y="58" text-anchor="middle">sejajarkan di sini</text>
+        <circle id="dial-hub" cx="200" cy="200" r="34" />
+        <text id="hub-label" x="200" y="206" text-anchor="middle">☾</text>
+      </svg>
+    </div>
+
+    <div id="moon-progress" aria-label="Kemajuan sesi">
+      <span class="phase-dot" data-phase="0" title="Cincin bulan"></span>
+      <span class="phase-dot" data-phase="1" title="Cincin bintang"></span>
+      <span class="phase-dot" data-phase="2" title="Cincin awan"></span>
+    </div>
+
+    <p id="status-line">Seret cincin perlahan, atau pakai tombol panah. Sejajarkan bentuknya dengan marka di atas.</p>
+    <p id="hint-line">Klik sebuah cincin untuk memilihnya · Tab untuk berpindah cincin · ← → untuk memutar</p>
+    <p id="quiet-note" aria-live="polite"></p>
+  </section>
+
+  <section id="breathing-view" hidden aria-label="Napas penutup">
+    <div id="breath-circle-wrap">
+      <div id="breath-circle"></div>
+      <p id="breath-word">Tarik napas…</p>
+    </div>
+    <p id="breath-count">Napas pertama dari empat</p>
+    <p id="breath-hint">Ikuti lingkaran. Tidak ada yang perlu dikejar.</p>
+  </section>
+
+  <section id="goodnight-view" hidden aria-label="Penutup">
+    <p id="goodnight-word">Selamat tidur.</p>
+    <p id="goodnight-sub">Lullock sudah meredup sepenuhnya. Pejamkan mata kapan pun kamu siap.</p>
+    <button id="again-button" type="button">Mulai lagi dengan pelan</button>
+  </section>
+
+  <footer class="foot">
+    <span id="sound-note">♪ suara lembut menyala setelah kamu menekan Mulai</span>
+  </footer>
+
+  <div id="start-veil">
+    <div class="veil-card">
+      <h2>Lullock</h2>
+      <p>Sebuah puzzle tidur. Tiga cincin, tiga bentuk lembut, satu malam yang makin redup.</p>
+      <p>Tidak ada skor. Tidak ada waktu. Tidak ada yang gagal.</p>
+      <button id="begin-button" type="button">Mulai dengan pelan</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
